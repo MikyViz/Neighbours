@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/store/authStore';
 import { useLocationStore } from '@/store/locationStore';
 import Layout from '@/components/Layout';
 import EventsFeed from '@/components/EventsFeed';
-import EventsMap from '@/components/EventsMap';
 import EventFilters from '@/components/EventFilters';
 import { api } from '@/lib/api';
 import { MapPin, Loader2 } from 'lucide-react';
+
+// Динамический импорт карты без SSR
+const EventsMap = dynamic(() => import('@/components/EventsMap'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[600px] rounded-lg shadow-md flex items-center justify-center bg-gray-100">
+      <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
+    </div>
+  ),
+});
 
 export default function Home() {
   const router = useRouter();
