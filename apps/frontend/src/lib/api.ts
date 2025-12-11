@@ -30,7 +30,10 @@ class ApiClient {
       error => {
         if (error.response?.status === 401) {
           localStorage.removeItem('accessToken');
-          window.location.href = '/auth/login';
+          // Redirect only if not already on auth pages
+          if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth')) {
+            window.location.href = '/auth/login';
+          }
         }
         return Promise.reject(error);
       },

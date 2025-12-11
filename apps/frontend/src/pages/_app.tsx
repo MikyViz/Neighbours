@@ -11,6 +11,9 @@ export default function App({ Component, pageProps }: AppProps) {
   const { setUser, setProfile, setLoading } = useAuthStore();
 
   useEffect(() => {
+    // Set initial loading state
+    setLoading(true);
+
     const unsubscribe = onAuthStateChanged(auth, async user => {
       setUser(user);
       
@@ -19,10 +22,15 @@ export default function App({ Component, pageProps }: AppProps) {
           const token = await user.getIdToken();
           localStorage.setItem('accessToken', token);
           
-          const profile = await api.getProfile();
-          setProfile(profile);
+          // Only fetch profile if we have a valid token
+          if (token) {
+            const profile = await api.getProfile();
+            setProfile(profile);
+          }
         } catch (error) {
           console.error('Ошибка загрузки профиля:', error);
+          // Don't throw, just set profile to null
+          setProfile(null);
         }
       } else {
         localStorage.removeItem('accessToken');
@@ -33,7 +41,7 @@ export default function App({ Component, pageProps }: AppProps) {
     });
 
     return () => unsubscribe();
-  }, [setUser, setProfile, setLoading]);
+  }, []);
 
   return (
     <>

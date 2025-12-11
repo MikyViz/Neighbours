@@ -34,22 +34,22 @@ export class EventsService {
     const { latitude, longitude, radius = 5000, type, limit = 50, offset = 0 } = filterDto;
 
     // Используем PostGIS для гео-запросов
-    // ST_Distance_Sphere вычисляет расстояние между точками в метрах
+    // ST_Distance с geography вычисляет расстояние между точками в метрах
     let query = this.eventsRepository
       .createQueryBuilder('event')
       .leftJoinAndSelect('event.creator', 'creator')
       .where('event.isActive = :isActive', { isActive: true })
       .andWhere(
-        `ST_Distance_Sphere(
-          ST_MakePoint(event.longitude, event.latitude),
-          ST_MakePoint(:longitude, :latitude)
+        `ST_Distance(
+          ST_MakePoint(event.longitude, event.latitude)::geography,
+          ST_MakePoint(:longitude, :latitude)::geography
         ) <= :radius`,
         { latitude, longitude, radius },
       )
       .addSelect(
-        `ST_Distance_Sphere(
-          ST_MakePoint(event.longitude, event.latitude),
-          ST_MakePoint(:longitude, :latitude)
+        `ST_Distance(
+          ST_MakePoint(event.longitude, event.latitude)::geography,
+          ST_MakePoint(:longitude, :latitude)::geography
         )`,
         'distance',
       )

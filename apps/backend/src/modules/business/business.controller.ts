@@ -1,74 +1,64 @@
-import {import { Module } from '@nestjs/common';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}  }    return { message: 'Акция удалена' };    await this.eventsService.delete(id, req.user);    this.checkBusinessRole(req.user);  async deletePromotion(@Param('id') id: string, @Request() req) {  @ApiOperation({ summary: 'Удалить акцию' })  @Delete('promotions/:id')  }    return this.eventsService.update(id, updateEventDto, req.user);    this.checkBusinessRole(req.user);  ) {    @Request() req,    @Body() updateEventDto: UpdateEventDto,    @Param('id') id: string,  async updatePromotion(  @ApiOperation({ summary: 'Обновить акцию' })  @Put('promotions/:id')  }    return this.eventsService.create(createEventDto, req.user);    this.checkBusinessRole(req.user);  async createPromotion(@Body() createEventDto: CreateEventDto, @Request() req) {  @ApiOperation({ summary: 'Создать акцию' })  @Post('promotions')  }    return this.eventsService.getMyEvents(req.user.id);    this.checkBusinessRole(req.user);  async getPromotions(@Request() req) {  @ApiOperation({ summary: 'Получить акции бизнес-аккаунта' })  @Get('promotions')  }    }      throw new ForbiddenException('Только бизнес-аккаунты могут использовать эту функцию');    if (user.role !== UserRole.BUSINESS && user.role !== UserRole.ADMIN) {  private checkBusinessRole(user: any) {  constructor(private readonly eventsService: EventsService) {}export class BusinessController {@UseGuards(FirebaseAuthGuard)@Controller('business')@ApiBearerAuth()@ApiTags('business')import { UserRole } from '../users/user.entity';import { CreateEventDto, UpdateEventDto } from '../events/dto/event.dto';import { EventsService } from '../events/events.service';import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';import { ApiBearerAuth, ApiTags, ApiOperation } from '@nestjs/swagger';} from '@nestjs/common';  ForbiddenException,  Request,  UseGuards,  Param,  Body,  Delete,  Put,  Post,  Get,  Controller,import { EventsModule } from '../events/events.module';
-import { UsersModule } from '../users/users.module';
-import { BusinessController } from './business.controller';
-
-@Module({
-  imports: [EventsModule, UsersModule],
-  controllers: [BusinessController],
-})
-export class BusinessModule {}
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  ForbiddenException,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiTags, ApiOperation } from '@nestjs/swagger';
+import { FirebaseAuthGuard } from '../auth/guards/firebase-auth.guard';
+import { EventsService } from '../events/events.service';
+import { CreateEventDto, UpdateEventDto } from '../events/dto/event.dto';
+import { UserRole } from '../users/user.entity';
+
+@ApiTags('business')
+@ApiBearerAuth()
+@Controller('business')
+@UseGuards(FirebaseAuthGuard)
+export class BusinessController {
+  constructor(private readonly eventsService: EventsService) {}
+
+  private checkBusinessRole(user: any) {
+    if (user.role !== UserRole.BUSINESS && user.role !== UserRole.ADMIN) {
+      throw new ForbiddenException('Только бизнес-аккаунты могут использовать эту функцию');
+    }
+  }
+
+  @Get('promotions')
+  @ApiOperation({ summary: 'Получить акции бизнес-аккаунта' })
+  async getPromotions(@Request() req) {
+    this.checkBusinessRole(req.user);
+    return this.eventsService.getMyEvents(req.user.id);
+  }
+
+  @Post('promotions')
+  @ApiOperation({ summary: 'Создать акцию' })
+  async createPromotion(@Body() createEventDto: CreateEventDto, @Request() req) {
+    this.checkBusinessRole(req.user);
+    return this.eventsService.create(createEventDto, req.user);
+  }
+
+  @Put('promotions/:id')
+  @ApiOperation({ summary: 'Обновить акцию' })
+  async updatePromotion(
+    @Param('id') id: string,
+    @Body() updateEventDto: UpdateEventDto,
+    @Request() req,
+  ) {
+    this.checkBusinessRole(req.user);
+    return this.eventsService.update(id, updateEventDto, req.user);
+  }
+
+  @Delete('promotions/:id')
+  @ApiOperation({ summary: 'Удалить акцию' })
+  async deletePromotion(@Param('id') id: string, @Request() req) {
+    this.checkBusinessRole(req.user);
+    await this.eventsService.delete(id, req.user);
+    return { message: 'Акция удалена' };
+  }
+}

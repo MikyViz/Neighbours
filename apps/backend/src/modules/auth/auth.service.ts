@@ -30,7 +30,7 @@ export class AuthService {
     if (!user) {
       // Создаем нового пользователя
       user = await this.usersService.create({
-        email: decodedToken.email,
+        email: decodedToken.email!,
         displayName: registerDto.displayName || decodedToken.name || 'Пользователь',
         firebaseUid: decodedToken.uid,
         photoURL: decodedToken.picture,
@@ -52,23 +52,39 @@ export class AuthService {
   }
 
   async login(loginDto: LoginDto) {
-    const decodedToken = await this.validateFirebaseToken(loginDto.idToken);
-    
-    const user = await this.usersService.findByFirebaseUid(decodedToken.uid);
-    
-    if (!user) {
-      throw new UnauthorizedException('Пользователь не найден. Пожалуйста, зарегистрируйтесь.');
+    console.log('Login attempt received');
+    try {
+      const decodedToken = await this.validateFirebaseToken(loginDto.idToken);
+      console.log('Firebase token validated:', decodedToken.uid);
+      
+      let user = await this.usersService.findByFirebaseUid(decodedToken.uid);
+      
+      // Автоматическая регистрация при первом входе
+      if (!user) {
+        console.log('User not found, creating new user:', decodedToken.uid);
+        user = await this.usersService.create({
+          email: decodedToken.email!,
+          displayName: decodedToken.name || decodedToken.email!.split('@')[0],
+          firebaseUid: decodedToken.uid,
+          photoURL: decodedToken.picture,
+          role: UserRole.USER,
+        });
+      }
+
+      const accessToken = this.jwtService.sign({
+        sub: user.id,
+        email: user.email,
+        role: user.role,
+      });
+
+      console.log('Login successful for user:', user.email);
+      return {
+        accessToken,
+        user,
+      };
+    } catch (error) {
+      console.error('Login error:', error);
+      throw error;
     }
-
-    const accessToken = this.jwtService.sign({
-      sub: user.id,
-      email: user.email,
-      role: user.role,
-    });
-
-    return {
-      accessToken,
-      user,
-    };
   }
 }

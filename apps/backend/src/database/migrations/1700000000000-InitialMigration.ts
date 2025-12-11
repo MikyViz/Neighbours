@@ -4,7 +4,8 @@ export class InitialMigration1700000000000 implements MigrationInterface {
   name = 'InitialMigration1700000000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    // Включаем PostGIS расширение
+    // Включаем необходимые расширения PostgreSQL
+    await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`);
     await queryRunner.query(`CREATE EXTENSION IF NOT EXISTS postgis`);
 
     // Создаем таблицу users

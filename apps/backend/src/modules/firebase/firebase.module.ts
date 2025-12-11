@@ -9,6 +9,11 @@ import * as admin from 'firebase-admin';
       provide: 'FIREBASE_APP',
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => {
+        // Check if Firebase is already initialized
+        if (admin.apps.length > 0) {
+          return admin.app();
+        }
+
         const privateKey = configService
           .get<string>('FIREBASE_PRIVATE_KEY')
           ?.replace(/\\n/g, '\n');
