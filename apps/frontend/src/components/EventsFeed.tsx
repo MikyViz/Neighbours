@@ -54,7 +54,7 @@ export default function EventsFeed({ events }: EventsFeedProps) {
     <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {events.map(event => (
         <Link key={event.id} href={`/events/${event.id}`}>
-          <div className="card hover:shadow-lg transition-shadow cursor-pointer h-full flex flex-col">
+          <div className="card hover:shadow-lg transition-shadow cursor-pointer h-full flex flex-col bg-white dark:bg-gray-800">
             {event.imageUrl && (
               <img
                 src={event.imageUrl}
@@ -64,7 +64,7 @@ export default function EventsFeed({ events }: EventsFeedProps) {
             )}
             
             <div className="flex items-start justify-between mb-2">
-              <h3 className="text-lg font-semibold text-gray-900 line-clamp-2 flex-1">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-2 flex-1">
                 {event.title}
               </h3>
               <span className={`px-2 py-1 text-xs font-medium rounded-full ${typeColors[event.type]} ml-2`}>
@@ -72,9 +72,9 @@ export default function EventsFeed({ events }: EventsFeedProps) {
               </span>
             </div>
 
-            <p className="text-gray-600 text-sm line-clamp-3 mb-4">{event.description}</p>
+            <p className="text-gray-600 dark:text-gray-300 text-sm line-clamp-3 mb-4">{event.description}</p>
 
-            <div className="space-y-2 text-sm text-gray-500 mt-auto">
+            <div className="space-y-2 text-sm text-gray-500 dark:text-gray-400 mt-auto">
               {event.eventDate && (
                 <div className="flex items-center gap-2">
                   <Calendar className="w-4 h-4" />
@@ -86,7 +86,7 @@ export default function EventsFeed({ events }: EventsFeedProps) {
                 <MapPin className="w-4 h-4" />
                 <span className="line-clamp-1 flex-1">{event.address}</span>
                 {typeof event.distance === 'number' && (
-                  <span className="text-primary-600 font-medium">
+                  <span className="text-primary-600 dark:text-primary-400 font-medium">
                     {event.distance >= 1000
                       ? `${(event.distance / 1000).toFixed(1)} км`
                       : `${event.distance} м`}
@@ -107,7 +107,7 @@ export default function EventsFeed({ events }: EventsFeedProps) {
                 <div className="flex items-center gap-2 flex-wrap">
                   <Tag className="w-4 h-4" />
                   {event.tags.slice(0, 3).map(tag => (
-                    <span key={tag} className="px-2 py-0.5 bg-gray-100 text-gray-600 rounded text-xs">
+                    <span key={tag} className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded text-xs">
                       {tag}
                     </span>
                   ))}
@@ -115,7 +115,7 @@ export default function EventsFeed({ events }: EventsFeedProps) {
               )}
             </div>
 
-            <div className="flex items-center gap-2 mt-4 pt-4 border-t">
+            <div className="flex items-center gap-2 mt-4 pt-4 border-t dark:border-gray-700">
               {event.creator.photoURL ? (
                 <img
                   src={event.creator.photoURL}
@@ -123,9 +123,9 @@ export default function EventsFeed({ events }: EventsFeedProps) {
                   className="w-6 h-6 rounded-full"
                 />
               ) : (
-                <div className="w-6 h-6 rounded-full bg-gray-200" />
+                <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-700" />
               )}
-              <span className="text-xs text-gray-500">{event.creator.displayName}</span>
+              <span className="text-xs text-gray-500 dark:text-gray-400">{event.creator.displayName}</span>
             </div>
           </div>
         </Link>

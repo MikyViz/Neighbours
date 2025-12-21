@@ -1,34 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/store/authStore';
 import Layout from '@/components/Layout';
 import { api } from '@/lib/api';
 import { getUserAvatarUrl } from '@/lib/gravatar';
-import { Loader2, MapPin, Bell, User, Save } from 'lucide-react';
-
-// Динамический импорт карты без SSR
-const LocationPicker = dynamic(() => import('@/components/LocationPicker'), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-[400px] rounded-lg bg-gray-100 flex items-center justify-center">
-      <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
-    </div>
-  ),
-});
+import { Loader2, Bell, User, Save } from 'lucide-react';
 
 export default function Profile() {
   const router = useRouter();
   const { user, profile, isLoading: authLoading, setProfile } = useAuthStore();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [showMap, setShowMap] = useState(false);
   const [formData, setFormData] = useState({
     displayName: '',
     phoneNumber: '',
-    address: '',
-    latitude: null as number | null,
-    longitude: null as number | null,
     notificationsEnabled: true,
     useGravatar: false,
   });
@@ -44,9 +29,6 @@ export default function Profile() {
       setFormData({
         displayName: profile.displayName || '',
         phoneNumber: profile.phoneNumber || '',
-        address: profile.address || '',
-        latitude: profile.latitude || null,
-        longitude: profile.longitude || null,
         notificationsEnabled: profile.notificationsEnabled ?? true,
         useGravatar: profile.useGravatar ?? false,
       });
@@ -58,20 +40,12 @@ export default function Profile() {
     setIsSaving(true);
 
     try {
-      // Отправляем только не-null значения
       const updateData: any = {
         displayName: formData.displayName,
         phoneNumber: formData.phoneNumber || undefined,
-        address: formData.address || undefined,
         notificationsEnabled: formData.notificationsEnabled,
         useGravatar: formData.useGravatar,
       };
-
-      // Добавляем координаты только если они установлены
-      if (formData.latitude !== null && formData.longitude !== null) {
-        updateData.latitude = Number(formData.latitude);
-        updateData.longitude = Number(formData.longitude);
-      }
 
       const updated = await api.updateProfile(updateData);
       setProfile(updated);
@@ -82,36 +56,6 @@ export default function Profile() {
     } finally {
       setIsSaving(false);
     }
-  };
-
-  const getLocation = () => {
-    if (!navigator.geolocation) {
-      alert('Геолокация не поддерживается вашим браузером');
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      position => {
-        setFormData(prev => ({
-          ...prev,
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        }));
-      },
-      error => {
-        console.error('Ошибка получения геолокации:', error);
-        alert('Не удалось получить вашу геолокацию');
-      },
-    );
-  };
-
-  const handleLocationChange = (lat: number, lng: number, address: string) => {
-    setFormData(prev => ({ 
-      ...prev, 
-      latitude: lat, 
-      longitude: lng,
-      address: address 
-    }));
   };
 
   if (authLoading) {
@@ -189,75 +133,6 @@ export default function Profile() {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Адрес
-              </label>
-              <input
-                type="text"
-                value={formData.address}
-                onChange={e => setFormData({ ...formData, address: e.target.value })}
-                disabled={!isEditing}
-                className="input"
-                placeholder="Город, улица, дом"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Местоположение
-              </label>
-              <div className="space-y-2">
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={
-                      formData.latitude && formData.longitude
-                        ? `${Number(formData.latitude).toFixed(6)}, ${Number(formData.longitude).toFixed(6)}`
-                        : 'Не установлена'
-                    }
-                    disabled
-                    className="input flex-1"
-                  />
-                  {isEditing && (
-                    <button
-                      type="button"
-                      onClick={getLocation}
-                      className="btn btn-secondary flex items-center gap-2"
-                    >
-                      <MapPin className="w-4 h-4" />
-                      Авто
-                    </button>
-                  )}
-                </div>
-                
-                {isEditing && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setShowMap(!showMap)}
-                      className="text-sm text-primary-600 hover:text-primary-700 font-medium"
-                    >
-                      {showMap ? '▼ Скрыть карту' : '▶ Выбрать на карте'}
-                    </button>
-                    
-                    {showMap && (
-                      <div>
-                        <LocationPicker
-                          latitude={formData.latitude || 55.7558}
-                          longitude={formData.longitude || 37.6173}
-                          onLocationChange={handleLocationChange}
-                        />
-                        <p className="mt-2 text-xs text-gray-500">
-                          💡 Кликните на карте, чтобы выбрать своё местоположение
-                        </p>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -267,7 +142,7 @@ export default function Profile() {
                 disabled={!isEditing}
                 className="w-4 h-4 text-primary-600 rounded focus:ring-primary-500"
               />
-              <label htmlFor="notifications" className="text-sm text-gray-700 flex items-center gap-2">
+              <label htmlFor="notifications" className="text-sm text-gray-700 dark:text-gray-300 flex items-center gap-2">
                 <Bell className="w-4 h-4" />
                 Получать уведомления о новых событиях
               </label>
@@ -310,10 +185,8 @@ export default function Profile() {
                       setFormData({
                         displayName: profile.displayName || '',
                         phoneNumber: profile.phoneNumber || '',
-                        address: profile.address || '',
-                        latitude: profile.latitude || null,
-                        longitude: profile.longitude || null,
                         notificationsEnabled: profile.notificationsEnabled ?? true,
+                        useGravatar: profile.useGravatar ?? false,
                       });
                     }
                   }}

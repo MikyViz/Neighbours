@@ -2,6 +2,7 @@ import '@/styles/globals.css';
 import type { AppProps } from 'next/app';
 import { useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore';
+import { useThemeStore } from '@/store/themeStore';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { api } from '@/lib/api';
@@ -9,6 +10,12 @@ import Head from 'next/head';
 
 export default function App({ Component, pageProps }: AppProps) {
   const { setUser, setProfile, setLoading } = useAuthStore();
+  const { theme, setTheme } = useThemeStore();
+
+  // Initialize theme on mount
+  useEffect(() => {
+    setTheme(theme);
+  }, []);
 
   useEffect(() => {
     // Set initial loading state
