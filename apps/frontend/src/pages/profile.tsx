@@ -1,16 +1,28 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import dynamic from 'next/dynamic';
 import { useAuthStore } from '@/store/authStore';
 import Layout from '@/components/Layout';
 import { api } from '@/lib/api';
 import { getUserAvatarUrl } from '@/lib/gravatar';
 import { Loader2, MapPin, Bell, User, Save } from 'lucide-react';
 
+// Динамический импорт карты без SSR
+const LocationPicker = dynamic(() => import('@/components/LocationPicker'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[400px] rounded-lg bg-gray-100 flex items-center justify-center">
+      <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
+    </div>
+  ),
+});
+
 export default function Profile() {
   const router = useRouter();
   const { user, profile, isLoading: authLoading, setProfile } = useAuthStore();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [showMap, setShowMap] = useState(false);
   const [formData, setFormData] = useState({
     displayName: '',
     phoneNumber: '',
@@ -91,6 +103,15 @@ export default function Profile() {
         alert('Не удалось получить вашу геолокацию');
       },
     );
+  };
+
+  const handleLocationChange = (lat: number, lng: number, address: string) => {
+    setFormData(prev => ({ 
+      ...prev, 
+      latitude: lat, 
+      longitude: lng,
+      address: address 
+    }));
   };
 
   if (authLoading) {
@@ -184,28 +205,55 @@ export default function Profile() {
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Геолокация
+                Местоположение
               </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={
-                    formData.latitude && formData.longitude
-                      ? `${Number(formData.latitude).toFixed(6)}, ${Number(formData.longitude).toFixed(6)}`
-                      : 'Не установлена'
-                  }
-                  disabled
-                  className="input flex-1"
-                />
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={
+                      formData.latitude && formData.longitude
+                        ? `${Number(formData.latitude).toFixed(6)}, ${Number(formData.longitude).toFixed(6)}`
+                        : 'Не установлена'
+                    }
+                    disabled
+                    className="input flex-1"
+                  />
+                  {isEditing && (
+                    <button
+                      type="button"
+                      onClick={getLocation}
+                      className="btn btn-secondary flex items-center gap-2"
+                    >
+                      <MapPin className="w-4 h-4" />
+                      Авто
+                    </button>
+                  )}
+                </div>
+                
                 {isEditing && (
-                  <button
-                    type="button"
-                    onClick={getLocation}
-                    className="btn btn-secondary flex items-center gap-2"
-                  >
-                    <MapPin className="w-4 h-4" />
-                    Определить
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setShowMap(!showMap)}
+                      className="text-sm text-primary-600 hover:text-primary-700 font-medium"
+                    >
+                      {showMap ? '▼ Скрыть карту' : '▶ Выбрать на карте'}
+                    </button>
+                    
+                    {showMap && (
+                      <div>
+                        <LocationPicker
+                          latitude={formData.latitude || 55.7558}
+                          longitude={formData.longitude || 37.6173}
+                          onLocationChange={handleLocationChange}
+                        />
+                        <p className="mt-2 text-xs text-gray-500">
+                          💡 Кликните на карте, чтобы выбрать своё местоположение
+                        </p>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>

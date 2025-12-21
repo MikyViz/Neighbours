@@ -1,9 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import dynamic from 'next/dynamic';
 import Layout from '@/components/Layout';
 import { useAuthStore } from '@/store/authStore';
 import { api } from '@/lib/api';
 import { Loader2, MapPin, ArrowLeft } from 'lucide-react';
+
+// Динамический импорт карты без SSR
+const LocationPicker = dynamic(() => import('@/components/LocationPicker'), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-[400px] rounded-lg bg-gray-100 flex items-center justify-center">
+      <Loader2 className="w-8 h-8 animate-spin text-primary-600" />
+    </div>
+  ),
+});
 
 export default function EditEvent() {
   const router = useRouter();
@@ -12,6 +23,7 @@ export default function EditEvent() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
+  const [showMap, setShowMap] = useState(false);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -132,6 +144,15 @@ export default function EditEvent() {
     setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
+  const handleLocationChange = (lat: number, lng: number, address: string) => {
+    setFormData(prev => ({ 
+      ...prev, 
+      latitude: lat, 
+      longitude: lng,
+      address: address 
+    }));
+  };
+
   if (!user) {
     return null;
   }
@@ -241,9 +262,9 @@ export default function EditEvent() {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Адрес *
+              Место проведения *
             </label>
-            <div className="relative">
+            <div className="relative mb-2">
               <MapPin className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
               <input
                 type="text"
@@ -255,8 +276,30 @@ export default function EditEvent() {
                 placeholder="Улица, дом"
               />
             </div>
-            <p className="mt-1 text-xs text-gray-500">
-              Координаты: {Number(formData.latitude).toFixed(4)}, {Number(formData.longitude).toFixed(4)}
+            
+            <button
+              type="button"
+              onClick={() => setShowMap(!showMap)}
+              className="text-sm text-primary-600 hover:text-primary-700 font-medium mb-2"
+            >
+              {showMap ? '▼ Скрыть карту' : '▶ Выбрать место на карте'}
+            </button>
+            
+            {showMap && (
+              <div className="mb-2">
+                <LocationPicker
+                  latitude={Number(formData.latitude)}
+                  longitude={Number(formData.longitude)}
+                  onLocationChange={handleLocationChange}
+                />
+                <p className="mt-2 text-xs text-gray-500">
+                  💡 Кликните на карте, чтобы выбрать точное место проведения события
+                </p>
+              </div>
+            )}
+            
+            <p className="text-xs text-gray-500">
+              Координаты: {Number(formData.latitude).toFixed(6)}, {Number(formData.longitude).toFixed(6)}
             </p>
           </div>
 
