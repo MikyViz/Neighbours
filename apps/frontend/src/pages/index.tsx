@@ -70,6 +70,8 @@ export default function Home() {
       setEvents(data);
     } catch (error) {
       console.error('Ошибка загрузки событий:', error);
+      // Mock данные для демонстрации без backend
+      setEvents([]);
     } finally {
       setIsLoadingEvents(false);
     }

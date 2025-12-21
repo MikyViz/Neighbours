@@ -54,6 +54,9 @@ export class User {
   @Column({ default: true })
   notificationsEnabled: boolean;
 
+  @Column({ default: false })
+  useGravatar: boolean;
+
   @Column({ type: 'simple-array', nullable: true })
   fcmTokens: string[];
 

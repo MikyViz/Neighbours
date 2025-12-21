@@ -134,6 +134,11 @@ class ApiClient {
     const { data } = await this.client.put('/notifications/read-all');
     return data;
   }
+
+  async deleteNotification(id: string) {
+    const { data } = await this.client.delete(`/notifications/${id}`);
+    return data;
+  }
 }
 
 export const api = new ApiClient();

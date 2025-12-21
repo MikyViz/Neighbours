@@ -66,6 +66,11 @@ export class UpdateUserDto {
   @IsOptional()
   @IsBoolean()
   notificationsEnabled?: boolean;
+
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsBoolean()
+  useGravatar?: boolean;
 }
 
 export class FcmTokenDto {

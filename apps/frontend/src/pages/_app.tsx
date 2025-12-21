@@ -24,12 +24,17 @@ export default function App({ Component, pageProps }: AppProps) {
           
           // Only fetch profile if we have a valid token
           if (token) {
-            const profile = await api.getProfile();
-            setProfile(profile);
+            try {
+              const profile = await api.getProfile();
+              setProfile(profile);
+            } catch (apiError) {
+              // Ignore network errors if backend is not running
+              console.warn('Backend недоступен, продолжаем без профиля');
+              setProfile(null);
+            }
           }
         } catch (error) {
-          console.error('Ошибка загрузки профиля:', error);
-          // Don't throw, just set profile to null
+          console.error('Ошибка аутентификации:', error);
           setProfile(null);
         }
       } else {

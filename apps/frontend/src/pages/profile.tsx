@@ -3,11 +3,12 @@ import { useRouter } from 'next/router';
 import { useAuthStore } from '@/store/authStore';
 import Layout from '@/components/Layout';
 import { api } from '@/lib/api';
+import { getUserAvatarUrl } from '@/lib/gravatar';
 import { Loader2, MapPin, Bell, User, Save } from 'lucide-react';
 
 export default function Profile() {
   const router = useRouter();
-  const { profile, isLoading: authLoading, setProfile } = useAuthStore();
+  const { user, profile, isLoading: authLoading, setProfile } = useAuthStore();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formData, setFormData] = useState({
@@ -17,6 +18,7 @@ export default function Profile() {
     latitude: null as number | null,
     longitude: null as number | null,
     notificationsEnabled: true,
+    useGravatar: false,
   });
 
   useEffect(() => {
@@ -34,6 +36,7 @@ export default function Profile() {
         latitude: profile.latitude || null,
         longitude: profile.longitude || null,
         notificationsEnabled: profile.notificationsEnabled ?? true,
+        useGravatar: profile.useGravatar ?? false,
       });
     }
   }, [profile]);
@@ -49,6 +52,7 @@ export default function Profile() {
         phoneNumber: formData.phoneNumber || undefined,
         address: formData.address || undefined,
         notificationsEnabled: formData.notificationsEnabled,
+        useGravatar: formData.useGravatar,
       };
 
       // Добавляем координаты только если они установлены
@@ -108,17 +112,25 @@ export default function Profile() {
           {/* Header */}
           <div className="bg-gradient-to-r from-primary-600 to-primary-700 px-6 py-8 text-white">
             <div className="flex items-center gap-4">
-              {profile.photoURL ? (
+              <div className="flex flex-col items-center gap-3">
                 <img
-                  src={profile.photoURL}
-                  alt={profile.displayName}
-                  className="w-20 h-20 rounded-full border-4 border-white"
+                  src={getUserAvatarUrl(
+                    formData.useGravatar ? null : profile.photoURL,
+                    user?.email || profile.email
+                  )}
+                  alt={profile.displayName || 'User'}
+                  className="w-20 h-20 rounded-full border-4 border-white object-cover"
                 />
-              ) : (
-                <div className="w-20 h-20 rounded-full border-4 border-white bg-primary-500 flex items-center justify-center">
-                  <User className="w-10 h-10" />
-                </div>
-              )}
+                <a
+                  href="https://gravatar.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  Manage Gravatar
+                </a>
+              </div>
               <div>
                 <h1 className="text-2xl font-bold">{profile.displayName}</h1>
                 <p className="text-primary-100">{profile.email}</p>
@@ -212,7 +224,22 @@ export default function Profile() {
                 Получать уведомления о новых событиях
               </label>
             </div>
-
+            {profile.photoURL && (
+              <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
+                <input
+                  type="checkbox"
+                  id="useGravatar"
+                  checked={formData.useGravatar}
+                  onChange={e => setFormData({ ...formData, useGravatar: e.target.checked })}
+                  disabled={!isEditing}
+                  className="w-4 h-4 text-primary-600 rounded focus:ring-primary-500"
+                />
+                <label htmlFor="useGravatar" className="text-sm text-gray-700 flex items-center gap-2">
+                  <User className="w-4 h-4" />
+                  Использовать Gravatar вместо загруженной аватарки
+                </label>
+              </div>
+            )}
             {isEditing && (
               <div className="flex gap-3 pt-4 border-t">
                 <button

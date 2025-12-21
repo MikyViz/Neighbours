@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import { useAuthStore } from '@/store/authStore';
 import { signOut } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { getUserAvatarUrl } from '@/lib/gravatar';
 import { Menu, X, Bell, User, LogOut, PlusCircle, Home } from 'lucide-react';
 
 export default function Header() {
@@ -44,8 +45,19 @@ export default function Header() {
                   <Bell className="w-5 h-5 text-gray-600" />
                 </Link>
                 <Link href="/profile" className="flex items-center gap-2 p-2 hover:bg-gray-100 rounded-lg">
-                  <User className="w-5 h-5 text-gray-600" />
-                  <span className="text-sm text-gray-700">{profile?.displayName}</span>
+                  {profile?.photoURL || user?.email ? (
+                    <img
+                      src={getUserAvatarUrl(
+                        profile?.useGravatar ? null : (profile?.photoURL || user?.photoURL),
+                        user?.email
+                      )}
+                      alt={profile?.displayName || 'User'}
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-5 h-5 text-gray-600" />
+                  )}
+                  <span className="text-sm text-gray-700">{profile?.displayName || user?.email?.split('@')[0]}</span>
                 </Link>
                 <button
                   onClick={handleLogout}

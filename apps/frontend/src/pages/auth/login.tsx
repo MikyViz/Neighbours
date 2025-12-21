@@ -53,6 +53,13 @@ export default function Login() {
       router.push('/');
     } catch (err: any) {
       console.error('Ошибка входа через Google:', err);
+      
+      // Ignore popup closed error - user cancelled login
+      if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+        console.log('Пользователь отменил вход');
+        return;
+      }
+      
       setError(err.message || 'Ошибка входа через Google');
     } finally {
       setIsLoading(false);
