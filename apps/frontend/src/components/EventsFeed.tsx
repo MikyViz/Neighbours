@@ -84,10 +84,10 @@ export default function EventsFeed({ events }: EventsFeedProps) {
               
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4" />
-                <span className="line-clamp-1">{event.address}</span>
-                {event.distance && (
-                  <span className="text-primary-600 font-medium ml-auto">
-                    {event.distance > 1000
+                <span className="line-clamp-1 flex-1">{event.address}</span>
+                {typeof event.distance === 'number' && (
+                  <span className="text-primary-600 font-medium">
+                    {event.distance >= 1000
                       ? `${(event.distance / 1000).toFixed(1)} км`
                       : `${event.distance} м`}
                   </span>

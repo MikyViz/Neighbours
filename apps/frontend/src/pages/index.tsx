@@ -7,7 +7,7 @@ import Layout from '@/components/Layout';
 import EventsFeed from '@/components/EventsFeed';
 import EventFilters from '@/components/EventFilters';
 import { api } from '@/lib/api';
-import { MapPin, Loader2 } from 'lucide-react';
+import { MapPin, Loader2, Settings } from 'lucide-react';
 
 // Динамический импорт карты без SSR
 const EventsMap = dynamic(() => import('@/components/EventsMap'), {
@@ -25,8 +25,18 @@ export default function Home() {
   const { latitude, longitude, setLocation, setLoading, setError } = useLocationStore();
   const [events, setEvents] = useState([]);
   const [filter, setFilter] = useState<string | null>(null);
+  const [radius, setRadius] = useState(5000); // Default 5km
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const [isLoadingEvents, setIsLoadingEvents] = useState(false);
+  const [showRadiusMenu, setShowRadiusMenu] = useState(false);
+
+  const radiusOptions = [
+    { value: 1000, label: '1 км' },
+    { value: 3000, label: '3 км' },
+    { value: 5000, label: '5 км' },
+    { value: 10000, label: '10 км' },
+    { value: 20000, label: '20 км' },
+  ];
 
   // Получение геолокации
   useEffect(() => {
@@ -56,7 +66,7 @@ export default function Home() {
     if (latitude && longitude) {
       loadEvents();
     }
-  }, [latitude, longitude, filter]);
+  }, [latitude, longitude, filter, radius]);
 
   const loadEvents = async () => {
     try {
@@ -64,7 +74,7 @@ export default function Home() {
       const data = await api.getEventsNearby({
         latitude: latitude!,
         longitude: longitude!,
-        radius: 5000,
+        radius: radius,
         type: filter || undefined,
       });
       setEvents(data);
@@ -92,10 +102,45 @@ export default function Home() {
           <div>
             <h1 className="text-3xl font-bold text-gray-900">События поблизости</h1>
             {latitude && longitude && (
-              <p className="text-gray-600 flex items-center gap-2 mt-1">
-                <MapPin className="w-4 h-4" />
-                Показаны события в радиусе 5 км
-              </p>
+              <div className="relative">
+                <p className="text-gray-600 flex items-center gap-2 mt-1">
+                  <MapPin className="w-4 h-4" />
+                  Показаны события в радиусе {radius >= 1000 ? `${radius / 1000} км` : `${radius} м`}
+                  <button
+                    onClick={() => setShowRadiusMenu(!showRadiusMenu)}
+                    className="p-1 hover:bg-gray-100 rounded transition-colors"
+                    title="Изменить радиус"
+                  >
+                    <Settings className="w-4 h-4 text-gray-600" />
+                  </button>
+                </p>
+                
+                {/* Dropdown menu для радиуса */}
+                {showRadiusMenu && (
+                  <>
+                    <div 
+                      className="fixed inset-0 z-10" 
+                      onClick={() => setShowRadiusMenu(false)}
+                    />
+                    <div className="absolute top-full left-0 mt-2 bg-white rounded-lg shadow-lg border border-gray-200 py-2 z-20 min-w-[120px]">
+                      {radiusOptions.map(option => (
+                        <button
+                          key={option.value}
+                          onClick={() => {
+                            setRadius(option.value);
+                            setShowRadiusMenu(false);
+                          }}
+                          className={`w-full text-left px-4 py-2 hover:bg-gray-50 transition-colors ${
+                            radius === option.value ? 'bg-primary-50 text-primary-600 font-medium' : 'text-gray-700'
+                          }`}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
             )}
           </div>
           
@@ -115,7 +160,10 @@ export default function Home() {
           </div>
         </div>
 
-        <EventFilters currentFilter={filter} onFilterChange={setFilter} />
+        <EventFilters 
+          currentFilter={filter} 
+          onFilterChange={setFilter}
+        />
 
         {isLoadingEvents ? (
           <div className="flex justify-center py-12">

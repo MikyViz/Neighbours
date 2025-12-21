@@ -8,7 +8,7 @@ import { Loader2, MapPin, ArrowLeft } from 'lucide-react';
 export default function EditEvent() {
   const router = useRouter();
   const { id } = router.query;
-  const { user, profile } = useAuthStore();
+  const { user, profile, isLoading: authLoading } = useAuthStore();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
@@ -28,15 +28,15 @@ export default function EditEvent() {
   });
 
   useEffect(() => {
-    if (!user) {
+    if (!authLoading && !user) {
       router.push('/auth/login');
       return;
     }
 
-    if (id && typeof id === 'string') {
+    if (user && id && typeof id === 'string') {
       loadEvent(id);
     }
-  }, [id, user, router]);
+  }, [id, user, authLoading, router]);
 
   const loadEvent = async (eventId: string) => {
     try {

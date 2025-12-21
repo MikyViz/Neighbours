@@ -22,10 +22,10 @@ export default function Profile() {
   });
 
   useEffect(() => {
-    if (!authLoading && !profile) {
+    if (!authLoading && !user) {
       router.push('/auth/login');
     }
-  }, [authLoading, profile, router]);
+  }, [authLoading, user, router]);
 
   useEffect(() => {
     if (profile) {

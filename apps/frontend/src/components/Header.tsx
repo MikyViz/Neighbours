@@ -16,7 +16,7 @@ export default function Header() {
     try {
       await signOut(auth);
       logout();
-      router.push('/');
+      router.push('/auth/login');
     } catch (error) {
       console.error('Ошибка выхода:', error);
     }

@@ -8,7 +8,7 @@ import { Loader2, MapPin } from 'lucide-react';
 
 export default function CreateEvent() {
   const router = useRouter();
-  const { user, profile } = useAuthStore();
+  const { user, profile, isLoading: authLoading } = useAuthStore();
   const { latitude, longitude } = useLocationStore();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -28,10 +28,10 @@ export default function CreateEvent() {
   });
 
   useEffect(() => {
-    if (!user) {
+    if (!authLoading && !user) {
       router.push('/auth/login');
     }
-  }, [user, router]);
+  }, [authLoading, user, router]);
 
   useEffect(() => {
     if (latitude && longitude) {

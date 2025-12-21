@@ -19,17 +19,36 @@ export default function App({ Component, pageProps }: AppProps) {
       
       if (user) {
         try {
-          const token = await user.getIdToken();
-          localStorage.setItem('accessToken', token);
+          // Check if we have a JWT token from previous login
+          const accessToken = localStorage.getItem('accessToken');
           
-          // Only fetch profile if we have a valid token
-          if (token) {
+          if (accessToken) {
+            // Try to fetch profile with existing JWT token
             try {
               const profile = await api.getProfile();
               setProfile(profile);
-            } catch (apiError) {
-              // Ignore network errors if backend is not running
-              console.warn('Backend недоступен, продолжаем без профиля');
+            } catch (apiError: any) {
+              // If token is invalid, need to re-login
+              if (apiError.response?.status === 401) {
+                console.log('JWT token expired, need to re-login');
+                const idToken = await user.getIdToken();
+                const data = await api.login(idToken);
+                localStorage.setItem('accessToken', data.accessToken);
+                setProfile(data.user);
+              } else {
+                console.warn('Backend недоступен, продолжаем без профиля');
+                setProfile(null);
+              }
+            }
+          } else {
+            // No JWT token, need to login with Firebase token
+            try {
+              const idToken = await user.getIdToken();
+              const data = await api.login(idToken);
+              localStorage.setItem('accessToken', data.accessToken);
+              setProfile(data.user);
+            } catch (error) {
+              console.error('Ошибка при получении JWT токена:', error);
               setProfile(null);
             }
           }

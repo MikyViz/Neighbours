@@ -47,13 +47,13 @@ export class EventsService {
         { latitude, longitude, radius },
       )
       .addSelect(
-        `ST_Distance(
+        `ROUND(ST_Distance(
           ST_MakePoint(event.longitude, event.latitude)::geography,
           ST_MakePoint(:longitude, :latitude)::geography
-        )`,
-        'distance',
+        ))`,
+        'event_distance',
       )
-      .orderBy('distance', 'ASC')
+      .orderBy('event_distance', 'ASC')
       .skip(offset)
       .take(limit);
 
@@ -64,10 +64,13 @@ export class EventsService {
     const events = await query.getRawAndEntities();
 
     // Добавляем расстояние к каждому событию
-    return events.entities.map((event, index) => ({
-      ...event,
-      distance: Math.round(events.raw[index].distance),
-    }));
+    return events.entities.map((event, index) => {
+      const rawEvent = events.raw[index];
+      return {
+        ...event,
+        distance: parseInt(rawEvent.event_distance) || 0,
+      };
+    });
   }
 
   async findById(id: string): Promise<Event> {
